@@ -452,8 +452,15 @@ func (m *model) updateNetwork() {
 	}
 
 	// Update network table
-	rows := make([]table.Row, 0, len(m.netInterfaces))
-	for _, iface := range m.netInterfaces {
+	interfaceNames := make([]string, 0, len(m.netInterfaces))
+	for name := range m.netInterfaces {
+		interfaceNames = append(interfaceNames, name)
+	}
+	sort.Strings(interfaceNames) // Stable alphabetical order
+
+	rows := make([]table.Row, 0, len(interfaceNames))
+	for _, name := range interfaceNames {
+		iface := m.netInterfaces[name]
 		rows = append(rows, table.Row{
 			iface.Name,
 			formatBytes(iface.BytesSent),
